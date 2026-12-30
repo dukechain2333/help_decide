@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>摇一签</title>
+    <meta name="description" content="拿不定主意就摇一签：写下几个选项，点一下签筒，掉出哪支就选哪个。" />
+    <meta property="og:title" content="摇一签" />
+    <meta property="og:description" content="写下几个选项，点一下签筒，掉出哪支就选哪个。" />
+    <meta name="theme-color" content="#f7a6b7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/src/ui.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1><span>想来想去想不定</span> <span>摇上摇下摇出来</span></h1>
+
+      <form id="write" class="write" autocomplete="off">
+        <input id="option" type="text" maxlength="400" aria-label="写一个选项" placeholder="写个选项，比如火锅" enterkeyhint="done" />
+        <button type="submit">放入</button>
+      </form>
+      <div class="note">
+        <p id="note" role="status"></p>
+        <button id="motion" type="button" hidden>允许摇手机</button>
+        <button id="clear" type="button" hidden>倒空签筒</button>
+      </div>
+
+      <div class="stage">
+        <div id="tube" class="tube">
+          <svg class="mouth" viewBox="-6 -36 412 72" aria-hidden="true">
+            <ellipse cx="200" cy="0" rx="200" ry="30" />
+          </svg>
+          <ul id="sticks" class="sticks" aria-label="签筒里的签"></ul>
+          <button id="shake" class="body" type="button">
+            <svg viewBox="-6 -6 412 660" aria-hidden="true">
+              <clipPath id="body-shape"><path d="M0 0A200 30 0 0 0 400 0V660H0Z" /></clipPath>
+              <g clip-path="url(#body-shape)">
+                <rect class="slat-dark" width="400" height="660" />
+                <path class="slat-light" d="M4.4 0H17.3V660H4.4ZM38.2 0H66.2V660H38.2ZM100 0H138.2V660H100ZM179.1 0H220.9V660H179.1ZM261.8 0H300V660H261.8ZM333.8 0H361.8V660H333.8ZM382.7 0H395.6V660H382.7Z" />
+              </g>
+              <path class="lip" d="M0 0A200 30 0 0 0 400 0" />
+            </svg>
+            <span class="paper"><span id="label"></span></span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <dialog id="result">
+      <div id="fate" class="fate">
+        <span class="fate-tip" aria-hidden="true">中</span>
+        <p id="fate-text"></p>
+      </div>
+      <div id="choices" class="choices">
+        <button id="put-back" type="button">放回去</button>
+        <button id="take-out" type="button">拿掉它</button>
+      </div>
+    </dialog>
+  </body>
+</html>

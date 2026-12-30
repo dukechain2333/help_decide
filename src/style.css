@@ -1,0 +1,432 @@
+/* 界面固定文字单独裁出的一小份滑油字；用户写的字再从完整字体里按需取 */
+@font-face {
+  font-family: 'Qian UI';
+  src: url('./ui.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  --slip: #f7a6b7; /* 签纸粉 */
+  --cup: #0c5a47; /* 筒身 */
+  --cup-lit: #146e58;
+  --cup-in: #05261e; /* 筒里 */
+  --bamboo: #f8e7b4; /* 竹签 */
+  --paint: #df2f1b; /* 朱漆 */
+  --ink: #1c1621; /* 墨 */
+  --face: 'Qian UI', 'WDXL Lubrifont SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--slip);
+  color: var(--ink);
+  font: 20px/1.4 var(--face);
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+main {
+  position: relative;
+  display: grid;
+  grid-template: auto auto auto minmax(320px, 1fr) / min(100% - 40px, 540px);
+  justify-content: center;
+  min-height: 100svh;
+  padding-top: max(18px, env(safe-area-inset-top));
+  overflow: clip;
+}
+
+h1 {
+  margin-bottom: 14px;
+  font-size: min(12.2vw, 6.4svh);
+  font-weight: 400;
+  line-height: 1.12;
+  text-align: center;
+}
+
+h1 span {
+  display: block;
+}
+
+/* 输入框是一支横放的签，红色签头就是“放入” */
+.write {
+  display: flex;
+  height: 62px;
+  background: var(--bamboo);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 24%, 100% 76%, calc(100% - 13px) 100%, 0 100%);
+}
+
+.write input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 18px;
+  font-size: clamp(20px, 6.7vw, 26px);
+  outline: 0;
+}
+
+.write input::placeholder {
+  color: color-mix(in srgb, var(--ink) 62%, var(--bamboo));
+  opacity: 1;
+}
+
+.write input:focus {
+  box-shadow: inset 0 -5px var(--ink);
+}
+
+.write button {
+  width: 96px;
+  background: var(--paint);
+  color: var(--bamboo);
+  font-size: 28px;
+}
+
+.write button:focus-visible {
+  outline-color: var(--bamboo);
+  outline-offset: -9px;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+
+.note p {
+  flex: 1;
+}
+
+.note button {
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 签筒。尺寸都从舞台大小算出来，窗口怎么变都不用脚本 */
+.stage {
+  grid-row: 4;
+  container-type: size;
+  z-index: 1;
+}
+
+.tube {
+  --rim: min(100cqw, 460px, 80cqh);
+  --dip: calc(var(--rim) * 0.075); /* 筒口椭圆的短半轴 */
+  --level: 44cqh; /* 筒口到底边的高度 */
+  position: relative;
+  height: 100cqh;
+  transform-origin: 50% 140%;
+}
+
+.mouth,
+.body {
+  position: absolute;
+  left: calc(50% - var(--rim) * 0.515);
+  width: calc(var(--rim) * 1.03);
+}
+
+.mouth {
+  bottom: calc(var(--level) - var(--rim) * 0.09);
+  fill: var(--cup-in);
+  stroke: var(--cup-lit);
+  stroke-width: 10;
+}
+
+.body {
+  top: calc(100cqh - var(--level) - var(--rim) * 0.015);
+  bottom: 0;
+  outline: 0;
+}
+
+.body svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+}
+
+.slat-dark {
+  fill: var(--cup);
+}
+
+.slat-light {
+  fill: var(--cup-lit);
+}
+
+.lip {
+  fill: none;
+  stroke: var(--cup-lit);
+  stroke-width: 10;
+}
+
+.paper {
+  --side: min(calc(var(--rim) * 0.4), calc(var(--level) * 0.54));
+  position: absolute;
+  top: calc((var(--level) + var(--dip)) * 0.52);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--side);
+  height: var(--side);
+  margin: calc(var(--side) / -2);
+  rotate: 45deg;
+  background: var(--paint);
+  transition: scale 0.12s;
+}
+
+.body:active .paper {
+  scale: 0.93;
+}
+
+.body:focus-visible .paper {
+  outline: 4px solid var(--bamboo);
+  outline-offset: 5px;
+}
+
+#label {
+  rotate: -45deg;
+  font-size: calc(var(--side) * 0.78);
+  line-height: 1;
+}
+
+#label.wait {
+  width: 2.1em;
+  font-size: calc(var(--side) * 0.4);
+  line-height: 1.05;
+}
+
+.sticks {
+  --pitch: min(68px, calc(var(--rim) * 0.9 / var(--cols, 1)));
+  --tip: min(34px, var(--pitch));
+  --full: calc(100cqh - var(--level) - 4px);
+  --deep: calc(var(--level) * 0.8); /* 藏在筒里的长度 */
+  padding: 0;
+  list-style: none;
+}
+
+.sticks li {
+  --slot: calc(var(--col) - (var(--cols) - 1) / 2);
+  --show: calc(var(--full) - var(--sink) * 1px);
+  --room: calc(var(--show) - var(--tip) - 16px);
+  position: absolute;
+  bottom: calc(var(--level) - var(--deep));
+  left: calc(50% + (var(--slot) - 0.5) * var(--pitch) + 2px);
+  display: flex;
+  justify-content: center;
+  width: calc(var(--pitch) - 4px);
+  height: calc(var(--show) + var(--deep));
+  padding-top: calc(var(--tip) + 8px);
+  rotate: calc(var(--slot) / var(--cols) * 7deg);
+  transform-origin: 50% 100%;
+  background: var(--bamboo);
+  clip-path: polygon(24% 0, 76% 0, 100% 11px, 100% 100%, 0 100%, 0 11px);
+  transition: left 0.25s, width 0.25s, height 0.25s, rotate 0.25s;
+}
+
+.sticks.crowd li {
+  --show: calc(var(--full) * 0.56 - var(--sink) * 1px);
+}
+
+.sticks.crowd li.back {
+  --show: calc(var(--full) - var(--sink) * 1px);
+  --room: calc(var(--full) * 0.44 - var(--tip) - 24px);
+}
+
+.sticks span {
+  max-height: var(--room);
+  overflow: hidden;
+  font-size: min(calc(var(--pitch) * 0.84), calc(var(--room) / var(--len) / 1.02));
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.upright {
+  text-orientation: upright;
+}
+
+/* 签头：点一下把这支拿掉 */
+.sticks button {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--tip);
+  background: var(--paint);
+}
+
+.sticks button::before,
+.sticks button::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.5px) calc(50% - 8px);
+  background: var(--bamboo);
+  rotate: 45deg;
+}
+
+.sticks button::after {
+  rotate: -45deg;
+}
+
+.sticks button:focus-visible {
+  outline-color: var(--bamboo);
+  outline-offset: -5px;
+}
+
+@media (hover: hover) {
+  .sticks li:not(:hover) button:not(:focus-visible)::before,
+  .sticks li:not(:hover) button:not(:focus-visible)::after {
+    opacity: 0;
+  }
+}
+
+/* 结果 */
+dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--slip);
+  color: inherit;
+}
+
+dialog[open] {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4svh;
+}
+
+.fate {
+  --tall: 70svh;
+  --head: min(100px, 14svh);
+  --room: calc(var(--tall) - var(--head) - 48px);
+  --size: min(calc(var(--room) / var(--per)), calc(74vw / var(--cols) / 1.15), 176px);
+  display: grid;
+  grid-template-rows: var(--head) 1fr;
+  justify-items: center;
+  width: max(calc(var(--size) * var(--cols) * 1.15 + 28px), 148px);
+  height: var(--tall);
+  background: var(--bamboo);
+  clip-path: polygon(20% 0, 80% 0, 100% 28px, 100% 100%, 0 100%, 0 28px);
+}
+
+.fate-tip {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  background: var(--paint);
+  color: var(--bamboo);
+  font-size: calc(var(--head) * 0.62);
+  line-height: 1;
+}
+
+.fate p {
+  height: var(--room);
+  margin-top: 20px;
+  font-size: var(--size);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  writing-mode: vertical-rl;
+}
+
+.choices {
+  display: flex;
+  gap: 16px;
+}
+
+.choices button {
+  height: 60px;
+  padding: 0 26px;
+  background: var(--cup);
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 24%, 100% 76%, calc(100% - 11px) 100%, 11px 100%, 0 76%, 0 24%);
+  color: var(--bamboo);
+  font-size: 28px;
+}
+
+.choices button:focus-visible {
+  outline: 2px solid var(--bamboo);
+  outline-offset: -6px;
+}
+
+/* 宽屏：标题竖排在签筒两侧，按对联的读法先右后左 */
+@media (min-width: 960px) and (min-height: 560px) {
+  main {
+    padding-top: 40px;
+  }
+
+  h1 {
+    display: contents;
+  }
+
+  h1 span {
+    position: absolute;
+    top: 50%;
+    left: calc((50% - 270px) / 2);
+    translate: -50% -50%;
+    font-size: min(12.2vh, 11vw);
+    line-height: 1;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+  }
+
+  h1 span:first-child {
+    left: calc(75% + 135px);
+  }
+}
+
+/* 横着拿的手机（摇的时候很容易转过来）：左边写签，右边签筒 */
+@media (max-height: 500px) and (min-aspect-ratio: 1) {
+  main {
+    grid-template: 1fr auto auto auto 1fr / 1fr 1fr;
+    column-gap: 28px;
+    padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  }
+
+  h1 {
+    grid-area: 2 / 1;
+    font-size: min(5.8vw, 13svh);
+  }
+
+  .write {
+    grid-area: 3 / 1;
+  }
+
+  .note {
+    grid-area: 4 / 1;
+  }
+
+  .stage {
+    grid-area: 1 / 2 / -1;
+  }
+}
